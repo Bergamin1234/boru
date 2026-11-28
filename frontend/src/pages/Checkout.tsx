@@ -8,9 +8,21 @@ export default function Checkout() {
   const navigate = useNavigate();
   
   const searchParams = new URLSearchParams(location.search);
-  const planoNome = searchParams.get('plano') || 'Plano 3x na semana';
-  const planoValorStr = searchParams.get('valor') || '160';
-  const planoValor = parseFloat(planoValorStr);
+  const planoQuery = searchParams.get('plano') || '3x na semana';
+  const valorQuery = searchParams.get('valor') || (planoQuery.toUpperCase().includes('MMA') ? '250' : '160');
+
+  const [planoSelecionado, setPlanoSelecionado] = useState(planoQuery);
+  const [planoValor, setPlanoValor] = useState(parseFloat(valorQuery) || 160);
+  const isMma = planoSelecionado.toUpperCase().includes('MMA') || searchParams.get('modalidade')?.toUpperCase() === 'MMA';
+
+  const opcoesPlanosCheckout = [
+    { label: 'Muay Thai • 2x na semana (R$ 140/mês)', plano: '2x na semana', valor: 140, mod: 'Muay Thai' },
+    { label: 'Muay Thai • 3x na semana (R$ 160/mês)', plano: '3x na semana', valor: 160, mod: 'Muay Thai' },
+    { label: 'Muay Thai • 5x na semana (R$ 200/mês)', plano: '5x na semana', valor: 200, mod: 'Muay Thai' },
+    { label: '🔥 MMA (Felipe Borü & Marcos Marcelo) • 2x na semana — Ter e Qui às 21h (R$ 250/mês)', plano: 'MMA (2x na semana)', valor: 250, mod: 'MMA' },
+    { label: 'Passaporte Livre • Todos os Horários (R$ 280/mês)', plano: 'Todos os Horários', valor: 280, mod: 'Muay Thai & MMA' },
+    { label: 'Treino Avulso / Diária (R$ 25/dia)', plano: 'Diária', valor: 25, mod: 'Muay Thai' }
+  ];
 
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -41,7 +53,8 @@ export default function Checkout() {
     try {
       const response = await publicApi.checkout({
         ...formData,
-        plano: planoNome,
+        plano: planoSelecionado,
+        modalidade: isMma ? 'MMA' : 'Muay Thai',
         valor: planoValor
       });
       alert(response.data.mensagem || "Pré-matrícula concluída com sucesso! Efetue o pagamento presencialmente na recepção antes do treino.");
@@ -196,13 +209,41 @@ export default function Checkout() {
 
           {/* Lado Direito: Resumo do Plano */}
           <div>
-            <h2 className="text-xl font-bold uppercase tracking-wider mb-5">Resumo do Plano</h2>
+            <h2 className="text-xl font-bold uppercase tracking-wider mb-5">Resumo do Plano & Modalidade</h2>
             
             <div className="bg-[#141416] border border-zinc-800 rounded-2xl p-6 space-y-5">
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
+                  Escolha sua Modalidade & Plano
+                </label>
+                <select
+                  value={planoSelecionado}
+                  onChange={(e) => {
+                    const found = opcoesPlanosCheckout.find(o => o.plano === e.target.value);
+                    setPlanoSelecionado(e.target.value);
+                    if (found) setPlanoValor(found.valor);
+                  }}
+                  className="w-full bg-[#1A1A1E] border border-zinc-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:border-red-500 outline-none"
+                >
+                  {opcoesPlanosCheckout.map(op => (
+                    <option key={op.plano} value={op.plano}>{op.label}</option>
+                  ))}
+                </select>
+              </div>
+
               <div className="flex justify-between items-start border-b border-zinc-800 pb-4">
                 <div>
-                  <h3 className="text-lg font-black text-white">{planoNome}</h3>
-                  <p className="text-xs text-zinc-400 mt-0.5">Muay Thai Tradicional com Felipe Borü</p>
+                  <h3 className="text-lg font-black text-white">{planoSelecionado}</h3>
+                  <p className="text-xs text-zinc-400 mt-0.5">
+                    {isMma
+                      ? 'MMA — Mixed Martial Arts com Felipe Borü (Muay Thai) & Marcos Marcelo (Jiu-Jitsu)'
+                      : 'Muay Thai Tradicional com Mestre Felipe Borü'}
+                  </p>
+                  {isMma && (
+                    <span className="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                      🔥 Terças e Quintas às 21h • Início 01/12 • Acima de 18 anos
+                    </span>
+                  )}
                 </div>
                 <div className="text-right">
                   <span className="text-2xl font-black text-red-500">R$ {planoValor.toFixed(2).replace('.', ',')}</span>

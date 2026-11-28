@@ -1,29 +1,43 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { publicApi } from '../services/api';
 
 export default function AgendarAula() {
   const navigate = useNavigate();
-  
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
+  const modInicial = searchParams.get('modalidade')?.toUpperCase().includes('MMA') ? 'MMA' : 'Muay Thai';
+
   const [formData, setFormData] = useState({
     nome: '',
     telefone: '',
+    modalidade: modInicial,
     data: '',
     horario: ''
   });
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  // Grade fixa de Muay Thai conforme passado pelo usuário
-  const horariosPorDia: Record<string, string[]> = {
-    'Segunda-feira': ['16:00', '18:00 (KIDS)', '19:00', '20:00'],
-    'Terça-feira': ['15:00', '19:00', '20:00', '22:30'],
-    'Quarta-feira': ['16:00', '18:00 (KIDS)', '19:00', '20:00'],
-    'Quinta-feira': ['15:00', '19:00', '20:00', '22:30'],
-    'Sexta-feira': ['16:00', '18:00 (KIDS)', '19:00', '20:00'],
-    'Sábado': ['08:00', '12:30'],
-    'Domingo': []
-  };
+  // Grade oficial de Muay Thai + Nova Turma de MMA (Terça e Quinta às 21h - Felipe Borü & Marcos Marcelo)
+  const horariosPorDia: Record<string, string[]> = formData.modalidade === 'MMA'
+    ? {
+        'Segunda-feira': [],
+        'Terça-feira': ['21:00 (MMA - Felipe Borü & Marcos Marcelo)'],
+        'Quarta-feira': [],
+        'Quinta-feira': ['21:00 (MMA - Felipe Borü & Marcos Marcelo)'],
+        'Sexta-feira': [],
+        'Sábado': [],
+        'Domingo': []
+      }
+    : {
+        'Segunda-feira': ['16:00', '18:00 (KIDS)', '19:00', '20:00'],
+        'Terça-feira': ['15:00', '19:00', '20:00', '21:00 (MMA +18)', '22:30'],
+        'Quarta-feira': ['16:00', '18:00 (KIDS)', '19:00', '20:00'],
+        'Quinta-feira': ['15:00', '19:00', '20:00', '21:00 (MMA +18)', '22:30'],
+        'Sexta-feira': ['16:00', '18:00 (KIDS)', '19:00', '20:00'],
+        'Sábado': ['08:00', '12:30'],
+        'Domingo': []
+      };
 
   const [diaSelecionado, setDiaSelecionado] = useState('');
   
@@ -31,9 +45,11 @@ export default function AgendarAula() {
     e.preventDefault();
     setLoading(true);
     try {
+      const isMma = formData.modalidade === 'MMA' || formData.horario.includes('MMA');
       await publicApi.createAppointment({
         ...formData,
-        data: diaSelecionado // Usando o dia da semana como "data" para a aula experimental
+        data: diaSelecionado,
+        professorNome: isMma ? 'Felipe Borü & Marcos Marcelo (MMA)' : 'Felipe Borü'
       });
       setSuccess(true);
     } catch (error) {
@@ -58,7 +74,7 @@ export default function AgendarAula() {
             <br/><br/>Nossa equipe confirmará com você pelo WhatsApp em breve!
           </p>
           <a 
-            href={`https://wa.me/556992384491?text=${encodeURIComponent(`Olá Professor Felipe, agendei minha aula experimental de Muay Thai no CT BORÜ para ${diaSelecionado} às ${formData.horario}! Nome: ${formData.nome}`)}`}
+            href={`https://wa.me/556992384491?text=${encodeURIComponent(`Olá equipe CT BORÜ, agendei minha aula de ${formData.modalidade === 'MMA' || formData.horario.includes('MMA') ? 'MMA (Profs. Felipe Borü e Marcos Marcelo)' : 'Muay Thai (Mestre Felipe Borü)'} para ${diaSelecionado} às ${formData.horario}! Nome: ${formData.nome}`)}`}
             target="_blank"
             className="w-full py-3.5 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-green-600/30"
           >
@@ -100,6 +116,27 @@ export default function AgendarAula() {
               <div>
                 <label className="block text-zinc-400 text-sm font-semibold mb-1">WhatsApp</label>
                 <input required type="text" value={formData.telefone} onChange={(e) => setFormData({...formData, telefone: e.target.value})} placeholder="(00) 00000-0000" className="w-full bg-[#1A1A1E] border border-zinc-700 rounded-lg px-4 py-3 focus:border-red-500 outline-none" />
+              </div>
+              <div>
+                <label className="block text-zinc-400 text-sm font-semibold mb-2">Modalidade Desejada</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => { setFormData({...formData, modalidade: 'Muay Thai', horario: ''}); setDiaSelecionado(''); }}
+                    className={`p-3 rounded-xl text-left border transition ${formData.modalidade === 'Muay Thai' ? 'bg-red-600/20 border-red-500 text-white' : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700'}`}
+                  >
+                    <div className="text-xs font-black uppercase text-red-400">🥊 Muay Thai Tradicional</div>
+                    <div className="text-[11px] text-zinc-300 mt-0.5">Mestre Felipe Borü • Seg a Sáb</div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setFormData({...formData, modalidade: 'MMA', horario: '21:00 (MMA - Felipe Borü & Marcos Marcelo)'}); setDiaSelecionado('Terça-feira'); }}
+                    className={`p-3 rounded-xl text-left border transition ${formData.modalidade === 'MMA' ? 'bg-amber-500/20 border-amber-500 text-white' : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700'}`}
+                  >
+                    <div className="text-xs font-black uppercase text-amber-400">🔥 MMA — Nova Turma (+18)</div>
+                    <div className="text-[11px] text-zinc-300 mt-0.5">Felipe Borü & Marcos Marcelo • Ter e Qui 21h</div>
+                  </button>
+                </div>
               </div>
             </div>
 

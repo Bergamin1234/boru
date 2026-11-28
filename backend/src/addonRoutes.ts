@@ -105,6 +105,38 @@ export async function ensureRbacSeeded(prisma: PrismaClient) {
         },
       });
     }
+
+    // 3. Garantir Professor Marcos Marcelo (Jiu-Jitsu & MMA - Nova Turma Terça e Quinta às 21h com Felipe Borü)
+    const marcosExistente = await prisma.usuario.findFirst({
+      where: {
+        OR: [{ email: 'marcos.marcelo@boru.com' }, { nome: { contains: 'Marcos Marcelo' } }],
+      },
+    });
+
+    if (!marcosExistente) {
+      await prisma.usuario.create({
+        data: {
+          nome: 'Marcos Marcelo',
+          cpf: '99988877766',
+          email: 'marcos.marcelo@boru.com',
+          senha: '@Marcos.01',
+          cargo: 'PROFESSOR',
+          is_dev: false,
+          modalidade: 'MMA',
+          graduacao: 'Professor de Jiu-Jitsu & MMA',
+          prajied: 'Professor de Jiu-Jitsu & MMA',
+          prajied_faixa: 'Professor de Jiu-Jitsu & MMA',
+          tempoDocencia: '5 a 10 anos lecionando',
+          tempoPratica: 'Jiu-Jitsu & MMA (Luta no Solo e Quedas)',
+          tempoAula: '60 min',
+          horariosAula: 'Terças e Quintas às 21:00 (MMA com Felipe Borü)',
+          horarios_aula: 'Terças e Quintas às 21:00 (MMA com Felipe Borü)',
+          cargaHorariaSemanal: 'Terças e Quintas - 21h (Acima de 18 anos)',
+          fotoPerfilUrl: '/marcos-marcelo.jpg',
+          ativo: true,
+        },
+      });
+    }
   } catch (err) {
     console.error('Aviso ao verificar seed RBAC:', err);
   }
@@ -1017,7 +1049,11 @@ export function registerAddonRoutes(app: Express, prisma: PrismaClient) {
 
         const isDiariaOuConvenio = isDiariaOuConvenioPlan(aluno.plano);
         const ultimaMensalidade = aluno.mensalidades[0] || null;
-        const valorPadrao = ultimaMensalidade?.valor || inferPlanDefaultValue(aluno.plano, 160);
+        const valorPadrao =
+          ultimaMensalidade?.valor ||
+          (String(aluno.plano || '').toLowerCase().includes('mma')
+            ? 250
+            : inferPlanDefaultValue(aluno.plano, 160));
 
         // Regra de Negócio Módulo 1: Ignorar alunos com is_bolsista == true na inadimplência
         if (aluno.is_bolsista) {

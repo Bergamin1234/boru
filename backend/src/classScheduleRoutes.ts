@@ -26,6 +26,7 @@ const GRADE_OFICIAL_POR_DIA: Record<number, Array<{ horario: string; horaFim: st
     { horario: '15:00', horaFim: '16:00', titulo: 'Muay Thai', modalidade: 'Muay Thai', professor: 'Felipe Borü', capacidade: 25 },
     { horario: '19:00', horaFim: '20:00', titulo: 'Muay Thai', modalidade: 'Muay Thai', professor: 'Felipe Borü', capacidade: 25 },
     { horario: '20:00', horaFim: '21:00', titulo: 'Muay Thai', modalidade: 'Muay Thai', professor: 'Felipe Borü', capacidade: 25 },
+    { horario: '21:00', horaFim: '22:00', titulo: 'MMA - Mixed Martial Arts', modalidade: 'MMA', professor: 'Felipe Borü & Marcos Marcelo', capacidade: 25 },
     { horario: '22:30', horaFim: '23:30', titulo: 'Muay Thai Corujão', modalidade: 'Muay Thai', professor: 'Felipe Borü', capacidade: 20 },
   ],
   // Quarta-feira (3)
@@ -40,6 +41,7 @@ const GRADE_OFICIAL_POR_DIA: Record<number, Array<{ horario: string; horaFim: st
     { horario: '15:00', horaFim: '16:00', titulo: 'Muay Thai', modalidade: 'Muay Thai', professor: 'Felipe Borü', capacidade: 25 },
     { horario: '19:00', horaFim: '20:00', titulo: 'Muay Thai', modalidade: 'Muay Thai', professor: 'Felipe Borü', capacidade: 25 },
     { horario: '20:00', horaFim: '21:00', titulo: 'Muay Thai', modalidade: 'Muay Thai', professor: 'Felipe Borü', capacidade: 25 },
+    { horario: '21:00', horaFim: '22:00', titulo: 'MMA - Mixed Martial Arts', modalidade: 'MMA', professor: 'Felipe Borü & Marcos Marcelo', capacidade: 25 },
     { horario: '22:30', horaFim: '23:30', titulo: 'Muay Thai Corujão', modalidade: 'Muay Thai', professor: 'Felipe Borü', capacidade: 20 },
   ],
   // Sexta-feira (5)
@@ -88,8 +90,38 @@ export async function ensureMonthClassesCreated(prisma: PrismaClient, ano: numbe
       }
     });
 
-    // Se já existirem aulas oficiais para este mês, não duplica
-    if (count > 0) return;
+    // Se já existirem aulas oficiais para este mês, garante que as turmas de MMA (Terça e Quinta às 21h) existam
+    if (count > 0) {
+      const mmaCount = await prisma.eventoDeAula.count({
+        where: {
+          dataInicio: { gte: dataInicioMes, lte: dataFimMes },
+          modalidade: 'MMA'
+        }
+      });
+      if (mmaCount === 0) {
+        const diasNoMesMma = new Date(ano, mes, 0).getDate();
+        const mmaEventos: any[] = [];
+        for (let dia = 1; dia <= diasNoMesMma; dia++) {
+          const dataDia = new Date(ano, mes - 1, dia);
+          const diaDaSemana = dataDia.getDay();
+          if (diaDaSemana === 2 || diaDaSemana === 4) {
+            mmaEventos.push({
+              titulo: 'MMA - Mixed Martial Arts',
+              dataInicio: new Date(ano, mes - 1, dia, 21, 0, 0, 0),
+              dataFim: new Date(ano, mes - 1, dia, 22, 0, 0, 0),
+              cancelada: false,
+              professorNome: 'Felipe Borü & Marcos Marcelo',
+              modalidade: 'MMA',
+              capacidade: 25
+            });
+          }
+        }
+        if (mmaEventos.length > 0) {
+          await prisma.eventoDeAula.createMany({ data: mmaEventos });
+        }
+      }
+      return;
+    }
 
     const diasNoMes = new Date(ano, mes, 0).getDate();
     const eventosParaCriar: any[] = [];
@@ -188,8 +220,9 @@ export function registerClassScheduleRoutes(app: Express, prisma: PrismaClient) 
           dataIso,
           horaStr,
           horaCurta,
-          horarioFormatado,
+          horarioFormatado: baseHorarioFormatado,
         } = formatClassEventScheduleTime(ev.dataInicio, ev.professorNome);
+        const horarioFormatado = ev.modalidade === 'MMA' ? `${horaCurta} MMA (Felipe & Marcos)` : baseHorarioFormatado;
 
         // Alunos agendados / presentes
         const alunosValidos = ev.agendamentos.filter(a => a.status === 'AGENDADO' || a.status === 'PRESENTE');
@@ -314,10 +347,11 @@ export function registerClassScheduleRoutes(app: Express, prisma: PrismaClient) 
       });
 
       const aulasFormatadas = eventos.map(ev => {
-        const { horaStr, horaCurta, horarioFormatado } = formatClassEventScheduleTime(
+        const { horaStr, horaCurta, horarioFormatado: baseHorarioFormatado } = formatClassEventScheduleTime(
           ev.dataInicio,
           ev.professorNome
         );
+        const horarioFormatado = ev.modalidade === 'MMA' ? `${horaCurta} MMA (Felipe & Marcos)` : baseHorarioFormatado;
 
         const totalAgendados = ev.agendamentos.length;
         const capacidade = ev.capacidade || 25;

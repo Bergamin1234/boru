@@ -992,7 +992,7 @@ app.post('/api/checkin', async (req, res) => {
 
 // Criar Aluno
 app.post('/api/admin/alunos', async (req, res) => {
-  const { nome, cpf, email, telefone, plano, valorMensalidade, is_bolsista, data_de_adesao } = req.body;
+  const { nome, cpf, email, telefone, plano, modalidade, valorMensalidade, is_bolsista, data_de_adesao } = req.body;
   
   if (!nome || !cpf) {
     return res.status(400).json({ erro: 'Nome e CPF são obrigatórios.' });
@@ -1002,15 +1002,20 @@ app.post('/api/admin/alunos', async (req, res) => {
   if (!cpfLimpo) return res.status(400).json({ erro: 'CPF inválido.' });
 
   const senhaTemporaria = Math.floor(100000 + Math.random() * 900000).toString();
+  const planoStr = String(plano || '2x na semana');
 
   let valorFinal = parseFloat(valorMensalidade);
   if (isNaN(valorFinal)) {
-    if (plano === '2x na semana') valorFinal = 130.00;
-    else if (plano === '3x na semana') valorFinal = 160.00;
-    else if (plano === 'Todos os Horários') valorFinal = 280.00;
-    else if (plano === 'Diária') valorFinal = 40.00;
+    if (planoStr.toUpperCase().includes('MMA')) valorFinal = 250.00;
+    else if (planoStr === '2x na semana') valorFinal = 130.00;
+    else if (planoStr === '3x na semana') valorFinal = 160.00;
+    else if (planoStr === '5x na semana') valorFinal = 200.00;
+    else if (planoStr === 'Todos os Horários' || planoStr === 'Livre') valorFinal = 280.00;
+    else if (planoStr === 'Diária') valorFinal = 40.00;
     else valorFinal = 160.00;
   }
+
+  const modalidadeFinal = modalidade || (planoStr.toUpperCase().includes('MMA') ? 'MMA' : 'Muay Thai');
 
   const emailSanitizado = email && typeof email === 'string' && email.trim() !== '' ? email.trim().toLowerCase() : null;
   const telefoneSanitizado = telefone && typeof telefone === 'string' ? telefone.trim() : null;
@@ -1048,6 +1053,7 @@ app.post('/api/admin/alunos', async (req, res) => {
         email: emailSanitizado,
         telefone: telefoneSanitizado,
         plano: plano || '2x na semana',
+        modalidade: modalidadeFinal,
         senha: senhaTemporaria,
         primeiroAcesso: true,
         is_bolsista: flagBolsista,
@@ -1288,13 +1294,19 @@ app.patch('/api/admin/alunos/:id/prajied', async (req, res) => {
   }
 });
 
-// Atualizar Dados Gerais do Aluno (Plano, Prajied, Nome, is_bolsista, etc.)
+// Atualizar Dados Gerais do Aluno (Plano, Modalidade, Prajied, Nome, is_bolsista, etc.)
 app.patch('/api/admin/alunos/:id', async (req, res) => {
   const { id } = req.params;
-  const { plano, prajied, nome, telefone, email, is_bolsista, data_de_adesao } = req.body;
+  const { plano, modalidade, prajied, nome, telefone, email, is_bolsista, data_de_adesao } = req.body;
   try {
     const dadosAtualizar: any = {};
-    if (plano !== undefined) dadosAtualizar.plano = plano;
+    if (plano !== undefined) {
+      dadosAtualizar.plano = plano;
+      if (String(plano).toUpperCase().includes('MMA') && modalidade === undefined) {
+        dadosAtualizar.modalidade = 'MMA';
+      }
+    }
+    if (modalidade !== undefined) dadosAtualizar.modalidade = modalidade;
     if (prajied !== undefined) dadosAtualizar.prajied = prajied;
     if (nome !== undefined) dadosAtualizar.nome = nome.trim();
     if (telefone !== undefined) dadosAtualizar.telefone = telefone ? telefone.trim() : null;
@@ -2001,10 +2013,11 @@ app.post('/api/admin/agendamentos/:id/converter', async (req, res) => {
     const flagBolsista = Boolean(is_bolsista);
     const dataAdesao = data_de_adesao ? new Date(data_de_adesao + (String(data_de_adesao).includes('T') ? '' : 'T12:00:00')) : new Date();
 
-    const modalidadeFinal = modalidade || 'Muay Thai';
+    const planoFinal = plano || '2x na semana';
+    const isMma = String(planoFinal).toUpperCase().includes('MMA') || String(modalidade || '').toUpperCase().includes('MMA');
+    const modalidadeFinal = modalidade || (isMma ? 'MMA' : 'Muay Thai');
     const graduacaoFinal = graduacao || 'Branco';
     const prajiedFinal = prajied || graduacaoFinal || 'Branco';
-    const planoFinal = plano || '2x na semana';
 
     const planoLower = planoFinal.toLowerCase();
     const isDiariaOuConvenio = planoLower.includes('diária') || planoLower.includes('diaria') || planoLower.includes('wellhub') || planoLower.includes('totalpass') || planoLower.includes('gympass');
@@ -2016,7 +2029,8 @@ app.post('/api/admin/agendamentos/:id/converter', async (req, res) => {
       vencimentoCalculado = calcularProximoVencimentoPorAdesao(dataAdesao, dataAdesao);
     }
 
-    const valorFinal = parseFloat(valorMensalidade) || 160.00;
+    const valorPadraoConv = isMma ? 250.00 : 160.00;
+    const valorFinal = parseFloat(valorMensalidade) || valorPadraoConv;
 
     const novoAluno = await prisma.aluno.create({
       data: {
@@ -2069,13 +2083,16 @@ app.post('/api/admin/agendamentos/:id/converter', async (req, res) => {
 
 // Pré-matrícula pública via Checkout (Pagamento presencial na recepção)
 app.post('/api/checkout', async (req, res) => {
-  const { nome, cpf, email, telefone, senha, plano, valor } = req.body;
+  const { nome, cpf, email, telefone, senha, plano, modalidade, valor } = req.body;
   if (!nome || !cpf || !senha) {
     return res.status(400).json({ erro: 'Nome, CPF e senha são obrigatórios.' });
   }
 
   const cpfLimpo = cpf.replace(/[^\d]+/g, '');
   const agora = new Date();
+  const planoFinal = plano || '2x na semana';
+  const isMma = String(planoFinal).toUpperCase().includes('MMA') || String(modalidade || '').toUpperCase().includes('MMA');
+  const valorPadrao = isMma ? 250 : 160;
   
   try {
     const novoAluno = await prisma.aluno.create({
@@ -2086,11 +2103,12 @@ app.post('/api/checkout', async (req, res) => {
         telefone: telefone ? telefone.trim() : null,
         senha: senha.trim(),
         primeiroAcesso: false,
-        plano: plano || '2x na semana',
+        plano: planoFinal,
+        modalidade: modalidade || (isMma ? 'MMA' : 'Muay Thai'),
         data_de_adesao: agora,
         mensalidades: {
           create: {
-            valor: parseFloat(valor) || 160,
+            valor: parseFloat(valor) || valorPadrao,
             dataVencimento: calcularProximoVencimentoPorAdesao(agora, agora),
             status: 'PENDENTE' // Pagamento é feito presencialmente no balcão
           }

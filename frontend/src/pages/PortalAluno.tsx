@@ -1658,12 +1658,21 @@ const fazerCheckin = async (id: string) => {
                 <div className="bg-[#1A1A1E] border border-zinc-800 rounded-xl p-5">
                   <span className="text-xs text-zinc-400 font-semibold uppercase">Valor do Seu Plano</span>
                   <p className="text-3xl font-black text-white mt-2">
-                    {alunoLogado?.plano === 'Todos os Horários' ? 'R$ 280,00' :
+                    {alunoLogado?.plano?.toUpperCase().includes('MMA') ? 'R$ 250,00' :
+                     alunoLogado?.plano === 'Todos os Horários' || alunoLogado?.plano === 'Livre' ? 'R$ 280,00' :
+                     alunoLogado?.plano === '5x na semana' ? 'R$ 200,00' :
                      alunoLogado?.plano === '3x na semana' ? 'R$ 160,00' :
                      alunoLogado?.plano === 'Diária' ? 'R$ 40,00' : 'R$ 130,00'}
                     <span className="text-xs font-normal text-zinc-500 ml-1">/mês</span>
                   </p>
-                  <p className="text-xs text-zinc-400 mt-2">Plano: {alunoLogado?.plano || '2x na semana'}</p>
+                  <p className="text-xs text-zinc-400 mt-2">
+                    Plano: {alunoLogado?.plano || '2x na semana'}
+                    {(alunoLogado?.modalidade === 'MMA' || alunoLogado?.plano?.toUpperCase().includes('MMA')) && (
+                      <span className="ml-2 px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-black">
+                        🔥 MMA (Felipe Borü & Marcos Marcelo • Ter/Qui 21h)
+                      </span>
+                    )}
+                  </p>
                 </div>
               </div>
 

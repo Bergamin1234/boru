@@ -905,12 +905,12 @@
                     <div class="p-1.5 rounded-xl bg-[#161619] border border-zinc-800 text-center">
                       <span class="block text-xs">🥊</span>
                       <span class="text-[9px] font-black text-white uppercase block">Muay Thai</span>
-                      <span class="text-[7px] font-mono text-zinc-500">Tradicional</span>
+                      <span class="text-[7px] font-mono text-zinc-500">Mestre Felipe Borü</span>
                     </div>
-                    <div class="p-1.5 rounded-xl bg-[#161619] border border-zinc-800 text-center">
-                      <span class="block text-xs">🥋</span>
-                      <span class="text-[9px] font-black text-white uppercase block">Jiu-Jitsu</span>
-                      <span class="text-[7px] font-mono text-zinc-500">Gi & No-Gi</span>
+                    <div class="p-1.5 rounded-xl bg-[#161619] border border-red-500/40 text-center">
+                      <span class="block text-xs">🔥</span>
+                      <span class="text-[9px] font-black text-red-400 uppercase block">MMA • Novo</span>
+                      <span class="text-[7px] font-mono text-zinc-400">Felipe Borü & Marcos</span>
                     </div>
                   </div>
                 </div>
@@ -1366,8 +1366,8 @@
         </h3>
       </div>
 
-      <!-- Planos Mensais Otimizados (Grid responsivo com cartões premium) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 items-stretch">
+      <!-- Planos Mensais Otimizados (Grid responsivo com cartões premium + Nova Turma MMA) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5 items-stretch">
         
         <!-- 2x na semana -->
         <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-b from-zinc-900/90 to-zinc-950/90 border border-zinc-800/80 hover:border-red-500/50 transition-all duration-300 flex flex-col justify-between group shadow-lg">
@@ -1550,6 +1550,55 @@
             <a href="/checkout?plano=Livre&valor=280" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 via-red-500 to-amber-500 hover:brightness-110 text-white font-black text-sm uppercase tracking-wider shadow-lg shadow-red-900/50 transition flex items-center justify-center gap-2 active:scale-[0.98]">
               <span>Garantir Vaga</span>
               <i data-lucide="zap" class="w-4 h-4 text-amber-200 fill-amber-200"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- MMA - Nova Turma (Felipe Borü & Marcos Marcelo) -->
+        <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-b from-amber-950/50 via-zinc-900/95 to-black border-2 border-amber-500/80 flex flex-col justify-between relative shadow-2xl shadow-amber-950/40 group">
+          <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-500 to-red-600 text-white text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-md flex items-center gap-1 whitespace-nowrap">
+            <span>🥊 Nova Turma • 01/12</span>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-3 sm:mb-4 mt-1 sm:mt-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300 bg-amber-950/80 px-2.5 py-1 rounded-md border border-amber-700/60">2x na Semana</span>
+              <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-900/40 border border-amber-700/60 flex items-center justify-center text-amber-400">
+                <i data-lucide="swords" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <h4 class="font-display text-3xl sm:text-4xl font-black text-white uppercase tracking-tight">MMA</h4>
+            <p class="text-xs font-bold uppercase tracking-wider text-amber-400 mt-0.5">Terça e Quinta • 21h</p>
+
+            <div class="my-4 sm:my-5 pt-4 border-t border-amber-900/50">
+              <div class="flex items-baseline gap-1">
+                <span class="text-xs font-bold text-amber-300">R$</span>
+                <span class="text-4xl sm:text-5xl font-black text-white tracking-tight">250</span>
+                <span class="text-xs font-semibold text-amber-300/80">/mês</span>
+              </div>
+            </div>
+
+            <ul class="space-y-2 mb-5 sm:mb-6 text-xs text-zinc-200">
+              <li class="flex items-center gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                <span class="font-semibold text-white">Felipe Borü (Muay Thai) & Marcos Marcelo (Jiu-Jitsu)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                <span>Luta em pé + Solo (Ter e Qui às 21h)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                <span>Faixa etária: Acima de 18 anos</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="pt-2 sm:pt-3">
+            <a href="/checkout?plano=MMA%20(2x%20na%20semana)&valor=250&modalidade=MMA" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-red-600 to-red-700 hover:brightness-110 text-white font-black text-sm uppercase tracking-wider shadow-lg shadow-amber-900/40 transition flex items-center justify-center gap-2 active:scale-[0.98]">
+              <span>Matricular no MMA</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 text-white"></i>
             </a>
           </div>
         </div>
@@ -1805,20 +1854,20 @@
         <div>
           <h2 class="text-red-500 font-bold uppercase tracking-widest text-xs sm:text-sm">Artes Marciais & Condicionamento</h2>
           <h3 class="font-display text-4xl sm:text-5xl font-extrabold text-white uppercase mt-1">
-            Modalidade Oferecida
+            Modalidades Oferecidas
           </h3>
         </div>
         <p class="text-zinc-400 max-w-md text-sm">
-          Aprenda o autêntico <strong>Muay Thai Tradicional</strong> com metodologia tailandesa, condicionamento de alta performance e evolução técnica no tatame.
+          Aprenda o autêntico <strong>Muay Thai Tradicional</strong> e faça parte da nova turma de <strong>MMA (Mixed Martial Arts)</strong> sob o comando dos professores <strong>Felipe Borü</strong> e <strong>Marcos Marcelo</strong>.
         </p>
       </div>
 
       <!-- Grid de Modalidades (CT BORÜ) -->
-      <div class="grid grid-cols-1 max-w-2xl mx-auto gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 max-w-6xl mx-auto gap-8 items-stretch">
         
         <!-- Muay Thai -->
         <div class="group rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800 hover:border-red-600 transition duration-300 flex flex-col justify-between card-combat shadow-2xl spotlight-card tilt-card">
-          <div class="relative h-64 overflow-hidden">
+          <div class="relative h-72 overflow-hidden">
             <img loading="lazy" decoding="async" src="/modalidade-muaythai.jpg" 
                  alt="Muay Thai Tradicional no CT BORÜ" 
                  class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
@@ -1829,15 +1878,87 @@
           </div>
           <div class="p-6 md:p-8 flex-1 flex flex-col justify-between space-y-4">
             <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-red-400 mb-1">
+                Mestre Felipe Borü
+              </div>
               <h4 class="font-heading text-2xl font-bold text-white uppercase group-hover:text-red-500 transition">Muay Thai Tradicional</h4>
               <p class="text-sm text-zinc-400 mt-2 leading-relaxed">
                 Socos, chutes com canela, joelhadas, cotoveladas e clinch tailandês. O treino mais completo para queima calórica (+800 kcal/aula), reflexos afiados, autodefesa e condicionamento físico de combate sob supervisão do Mestre Felipe Borü.
               </p>
+              <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-zinc-800/80 text-xs">
+                <div class="bg-zinc-950/70 border border-zinc-800 rounded-lg p-2.5">
+                  <span class="text-zinc-500 block text-[10px] uppercase font-bold">Dias & Turnos</span>
+                  <strong class="text-white">Seg a Sáb • Manhã, Tarde e Noite</strong>
+                </div>
+                <div class="bg-zinc-950/70 border border-zinc-800 rounded-lg p-2.5">
+                  <span class="text-zinc-500 block text-[10px] uppercase font-bold">Planos a partir de</span>
+                  <strong class="text-emerald-400">R$ 140,00 /mês (2x)</strong>
+                </div>
+              </div>
             </div>
-            <div class="pt-4 border-t border-zinc-800 flex items-center justify-between">
-              <span class="text-xs text-zinc-400 font-medium">Turmas: Manhã, Tarde e Noite</span>
-              <a href="/agendar" class="text-xs font-bold text-red-500 hover:text-red-400 flex items-center gap-1 transition">
+            <div class="pt-4 border-t border-zinc-800 flex items-center justify-between gap-3 flex-wrap">
+              <a href="/checkout?plano=2x%20na%20semana&valor=140&modalidade=Muay%20Thai" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-red-600 text-white text-xs font-bold uppercase tracking-wider transition">
+                Matricular Agora
+              </a>
+              <a href="/agendar?modalidade=Muay%20Thai" class="text-xs font-bold text-red-500 hover:text-red-400 flex items-center gap-1 transition">
                 Agendar Aula Experimental <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- NOVA MODALIDADE: MMA - Mixed Martial Arts (Felipe Borü & Marcos Marcelo) -->
+        <div class="group rounded-2xl overflow-hidden bg-zinc-900 border-2 border-red-600/80 hover:border-amber-500 transition duration-300 flex flex-col justify-between card-combat shadow-2xl shadow-red-950/40 spotlight-card tilt-card relative">
+          <div class="relative h-72 overflow-hidden bg-zinc-950">
+            <img src="/modalidade-mma.jpg" 
+                 alt="Nova Turma de MMA no CT BORÜ - Professores Marcos Marcelo e Felipe Borü" 
+                 class="w-full h-full object-cover object-top group-hover:scale-105 transition duration-500">
+            <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-900/30 to-transparent"></div>
+            <span class="absolute top-4 left-4 px-3 py-1 rounded bg-gradient-to-r from-red-600 to-amber-500 text-white text-xs font-black uppercase shadow-lg">
+              🔥 Nova Turma • Início 01/12
+            </span>
+            <span class="absolute top-4 right-4 px-2.5 py-1 rounded bg-black/85 border border-amber-500/50 text-amber-400 text-[11px] font-black uppercase shadow">
+              Matrículas Abertas
+            </span>
+          </div>
+          <div class="p-6 md:p-8 flex-1 flex flex-col justify-between space-y-4">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-1">
+                Profs. Felipe Borü (Muay Thai) & Marcos Marcelo (Jiu-Jitsu)
+              </div>
+              <h4 class="font-heading text-2xl font-bold text-white uppercase group-hover:text-amber-400 transition">
+                MMA — Mixed Martial Arts
+              </h4>
+              <p class="text-sm text-zinc-300 mt-2 leading-relaxed">
+                Uma combinação completa de técnicas de luta em pé e no solo, unindo a potência do <strong>Muay Thai</strong> com o domínio e finalizações do <strong>Jiu-Jitsu</strong> sob o comando dos professores <strong>Felipe Borü</strong> e <strong>Marcos Marcelo</strong>.
+              </p>
+
+              <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-zinc-800/80 text-xs">
+                <div class="bg-zinc-950/80 border border-zinc-800 rounded-lg p-2.5">
+                  <span class="text-zinc-500 block text-[10px] uppercase font-bold">Dias & Horário</span>
+                  <strong class="text-white">Terças e Quintas — 21h</strong>
+                </div>
+                <div class="bg-zinc-950/80 border border-zinc-800 rounded-lg p-2.5">
+                  <span class="text-zinc-500 block text-[10px] uppercase font-bold">Mensalidade (2x/sem)</span>
+                  <strong class="text-amber-400">R$ 250,00 /mês</strong>
+                </div>
+                <div class="bg-zinc-950/80 border border-zinc-800 rounded-lg p-2.5">
+                  <span class="text-zinc-500 block text-[10px] uppercase font-bold">Início das Aulas</span>
+                  <strong class="text-red-400">01/12 • Vagas Limitadas</strong>
+                </div>
+                <div class="bg-zinc-950/80 border border-zinc-800 rounded-lg p-2.5">
+                  <span class="text-zinc-500 block text-[10px] uppercase font-bold">Faixa Etária</span>
+                  <strong class="text-white">Acima de 18 anos</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-zinc-800 flex items-center justify-between gap-3 flex-wrap">
+              <a href="/checkout?plano=MMA%20(2x%20na%20semana)&valor=250&modalidade=MMA" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-amber-500 hover:brightness-110 text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-red-900/40 transition">
+                Matricular no MMA (R$ 250)
+              </a>
+              <a href="/agendar?modalidade=MMA" class="text-xs font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1 transition">
+                Agendar Aula de MMA <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
               </a>
             </div>
           </div>

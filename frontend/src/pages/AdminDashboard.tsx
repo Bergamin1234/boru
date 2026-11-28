@@ -140,7 +140,7 @@ export default function AdminDashboard({
 
   // Modal Novo Aluno
   const [showModal, setShowModal] = useState(false);
-  const [novoAluno, setNovoAluno] = useState({ nome: '', cpf: '', email: '', telefone: '', plano: '2x na semana', is_bolsista: false });
+  const [novoAluno, setNovoAluno] = useState({ nome: '', cpf: '', email: '', telefone: '', modalidade: 'Muay Thai', plano: '2x na semana', is_bolsista: false });
 
   // Modal Baixa Manual com DatePicker (Módulo 5)
   const [alunoBaixaModal, setAlunoBaixaModal] = useState<any>(null);
@@ -298,7 +298,9 @@ export default function AdminDashboard({
 
   const handlePlanoMatriculaChange = (novoPlano: string) => {
     let valorSugerido = '130';
-    if (novoPlano === '3x na semana') valorSugerido = '160';
+    if (novoPlano.includes('MMA')) valorSugerido = '250';
+    else if (novoPlano === '3x na semana') valorSugerido = '160';
+    else if (novoPlano === '5x na semana') valorSugerido = '200';
     else if (novoPlano === 'Todos os Horários') valorSugerido = '280';
     else if (novoPlano === 'Diária') valorSugerido = '40';
     else if (novoPlano === 'Wellhub' || novoPlano === 'TotalPass') valorSugerido = '0';
@@ -306,6 +308,7 @@ export default function AdminDashboard({
     setFormMatricula(prev => ({
       ...prev,
       plano: novoPlano,
+      modalidade: novoPlano.includes('MMA') ? 'MMA' : prev.modalidade,
       valorMensalidade: valorSugerido
     }));
   };
@@ -737,7 +740,7 @@ export default function AdminDashboard({
       alert(`Aluno criado com sucesso!\n\nSenha temporária gerada: ${response.data.senhaTemporaria}\n(Envie isso para o aluno acessar o portal)`);
       carregarDashboard();
       setShowModal(false);
-      setNovoAluno({ nome: '', cpf: '', email: '', telefone: '', plano: '2x na semana', is_bolsista: false });
+      setNovoAluno({ nome: '', cpf: '', email: '', telefone: '', modalidade: 'Muay Thai', plano: '2x na semana', is_bolsista: false });
     } catch (error: any) {
       alert(error.response?.data?.erro || 'Erro ao criar aluno.');
     }
@@ -2261,6 +2264,11 @@ export default function AdminDashboard({
                               </span>
                             )}
 
+                            {(aluno.modalidade === 'MMA' || aluno.plano?.toUpperCase().includes('MMA')) && (
+                              <span className="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-950 text-amber-300 border border-amber-500/40" title="Turma de MMA — Professores Felipe Borü & Marcos Marcelo (Ter e Qui às 21h)">
+                                🔥 MMA
+                              </span>
+                            )}
                             {aluno.is_bolsista && (
                               <span className="px-1.5 py-0.5 rounded text-[9px] font-black bg-purple-950 text-purple-300 border border-purple-500/40" title="Aluno Bolsista (Isento de mensalidades)">
                                 🎓 BOLSISTA
@@ -2289,6 +2297,8 @@ export default function AdminDashboard({
                           >
                             <option value="2x na semana">2x na semana (R$ 130)</option>
                             <option value="3x na semana">3x na semana (R$ 160)</option>
+                            <option value="5x na semana">5x na semana (R$ 200)</option>
+                            <option value="MMA (2x na semana)">🔥 MMA 2x/sem (R$ 250)</option>
                             <option value="Todos os Horários">Todos os Horários (R$ 280)</option>
                             <option value="Diária">Diária Avulsa (R$ 40/aula)</option>
                             <option value="Wellhub">Wellhub / Gympass</option>
@@ -3721,6 +3731,25 @@ export default function AdminDashboard({
                 <label className="block text-zinc-400 text-xs font-semibold mb-1">CPF (Obrigatório)</label>
                 <input required type="text" value={novoAluno.cpf} onChange={(e) => setNovoAluno({...novoAluno, cpf: e.target.value})} className="w-full bg-[#1A1A1E] border border-zinc-700 rounded-lg p-2.5 text-sm text-white" placeholder="000.000.000-00" />
               </div>
+              <div>
+                <label className="block text-amber-400 text-xs font-bold mb-1">Modalidade de Treino</label>
+                <select
+                  value={novoAluno.modalidade}
+                  onChange={(e) => {
+                    const mod = e.target.value;
+                    setNovoAluno({
+                      ...novoAluno,
+                      modalidade: mod,
+                      plano: mod === 'MMA' ? 'MMA (2x na semana)' : novoAluno.plano === 'MMA (2x na semana)' ? '2x na semana' : novoAluno.plano
+                    });
+                  }}
+                  className="w-full bg-[#1A1A1E] border border-zinc-700 rounded-lg p-2.5 text-xs font-bold text-white"
+                >
+                  <option value="Muay Thai">🥊 Muay Thai Tradicional (Mestre Felipe Borü)</option>
+                  <option value="MMA">🔥 MMA — Mixed Martial Arts (Felipe Borü & Marcos Marcelo • Ter/Qui 21h)</option>
+                  <option value="Muay Thai & MMA">🥋 Muay Thai + MMA (Combo / Passaporte Livre)</option>
+                </select>
+              </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-zinc-400 text-xs font-semibold mb-1">WhatsApp</label>
@@ -3728,9 +3757,22 @@ export default function AdminDashboard({
                 </div>
                 <div>
                   <label className="block text-zinc-400 text-xs font-semibold mb-1">Plano</label>
-                  <select value={novoAluno.plano} onChange={(e) => setNovoAluno({...novoAluno, plano: e.target.value})} className="w-full bg-[#1A1A1E] border border-zinc-700 rounded-lg p-2.5 text-xs text-white">
+                  <select
+                    value={novoAluno.plano}
+                    onChange={(e) => {
+                      const pl = e.target.value;
+                      setNovoAluno({
+                        ...novoAluno,
+                        plano: pl,
+                        modalidade: pl.includes('MMA') ? 'MMA' : novoAluno.modalidade
+                      });
+                    }}
+                    className="w-full bg-[#1A1A1E] border border-zinc-700 rounded-lg p-2.5 text-xs text-white"
+                  >
                     <option value="2x na semana">2x na semana (R$ 130/mês)</option>
                     <option value="3x na semana">3x na semana (R$ 160/mês)</option>
+                    <option value="5x na semana">5x na semana (R$ 200/mês)</option>
+                    <option value="MMA (2x na semana)">🔥 MMA - 2x na semana (Ter/Qui 21h - R$ 250/mês)</option>
                     <option value="Todos os Horários">Todos os Horários (R$ 280/mês)</option>
                     <option value="Diária">Diária Avulsa (R$ 40/treino)</option>
                     <option value="Wellhub">Wellhub / Gympass (Individual)</option>
@@ -5075,6 +5117,8 @@ export default function AdminDashboard({
                     >
                       <option value="2x na semana">2x na semana (R$ 130/mês)</option>
                       <option value="3x na semana">3x na semana (R$ 160/mês)</option>
+                      <option value="5x na semana">5x na semana (R$ 200/mês)</option>
+                      <option value="MMA (2x na semana)">🔥 MMA - 2x na semana (Ter/Qui 21h - R$ 250/mês)</option>
                       <option value="Todos os Horários">Todos os Horários (R$ 280/mês)</option>
                       <option value="Diária">Diária Avulsa (R$ 40/treino)</option>
                       <option value="Wellhub">Wellhub / Gympass</option>
@@ -5359,6 +5403,8 @@ export default function AdminDashboard({
                         <option value="TODOS">Todos os Planos ({alunos.length})</option>
                         <option value="2x na semana">2x na semana</option>
                         <option value="3x na semana">3x na semana</option>
+                        <option value="5x na semana">5x na semana</option>
+                        <option value="MMA (2x na semana)">🔥 MMA (2x na semana - R$ 250)</option>
                         <option value="Todos os Horários">Todos os Horários</option>
                         <option value="CONVENIO_DIARIA">Wellhub / TotalPass / Diária</option>
                         <option value="BOLSISTA">Alunos Bolsistas</option>

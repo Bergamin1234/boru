@@ -196,16 +196,31 @@ const INSTRUCTORS_DATA = [
   {
     id: "felipe-boru",
     name: "Felipe Borü",
-    role: "Head Coach de Muay Thai & Fundador",
+    role: "Head Coach de Muay Thai, MMA & Fundador",
     cref: "Prajied Azul Escuro e Preto",
-    bio: "Mais de anos dedicados à arte marcial tailandesa. Formando atletas e transformando vidas através da disciplina e excelência técnica do Muay Thai.",
+    bio: "Anos dedicados à arte marcial tailandesa e aos esportes de combate. Lidera o Muay Thai Tradicional e comanda a preparação de luta em pé (Striking & Clinch) da turma oficial de MMA do CT BORÜ.",
     image: "/felipe-boru.jpg",
-    specialties: ["Muay Thai Tradicional", "Clinch & Cotovelos", "Defesa Pessoal"],
+    specialties: ["Muay Thai Tradicional", "MMA (Striking & Luta em Pé)", "Clinch & Cotovelos", "Defesa Pessoal"],
     achievements: [
       "Prajied Azul Escuro e Preto em Muay Thai",
-      "Fundador do CT BORÜ",
-      "Centenas de alunos formados no Norte do Brasil",
-      "Especialista em Metodologia de Ensino"
+      "Fundador e Head Coach do BORÜ Centro de Combate",
+      "Professor da Nova Turma de MMA (Luta em Pé) com Marcos Marcelo",
+      "Centenas de alunos formados em Porto Velho - RO"
+    ]
+  },
+  {
+    id: "marcos-marcelo",
+    name: "Marcos Marcelo",
+    role: "Professor de Jiu-Jitsu & MMA",
+    cref: "Especialista em Jiu-Jitsu & Luta de Solo",
+    bio: "Responsável técnico pelas técnicas de Jiu-Jitsu, quedas, controle posicional e finalizações da turma de MMA do BORÜ Centro de Combate, unindo o combate de solo ao striking do Mestre Felipe Borü.",
+    image: "/marcos-marcelo.jpg",
+    specialties: ["MMA (Mixed Martial Arts)", "Jiu-Jitsu & Grappling", "Quedas & Controle no Solo", "Finalizações"],
+    achievements: [
+      "Professor Titular da Turma de MMA do CT BORÜ",
+      "Especialista em Jiu-Jitsu aplicado ao MMA",
+      "Treinos de MMA às Terças e Quintas às 21h (+18 anos)",
+      "Formação técnica integrada de luta em pé e solo"
     ]
   }
 ];
@@ -259,6 +274,7 @@ const SCHEDULE_DATA = [
       { time: "15:00 - 16:00", modality: "Muay Thai (ADULTOS)", level: "Todos os Níveis", instructor: "Felipe Borü", shift: "tarde" },
       { time: "19:00 - 20:00", modality: "Muay Thai (ADULTOS)", level: "Todos os Níveis", instructor: "Felipe Borü", shift: "noite" },
       { time: "20:00 - 21:00", modality: "Muay Thai (ADULTOS)", level: "Todos os Níveis", instructor: "Felipe Borü", shift: "noite" },
+      { time: "21:00 - 22:00", modality: "MMA — Mixed Martial Arts (NOVA TURMA)", level: "Acima de 18 anos • R$ 250/mês (2x/sem)", instructor: "Felipe Borü & Marcos Marcelo", shift: "noite" },
       { time: "22:30 - 23:30", modality: "Muay Thai (ADULTOS)", level: "Todos os Níveis", instructor: "Felipe Borü", shift: "noite" }
     ]
   },
