@@ -33,4 +33,10 @@ Boru-Portable*/
 *.zip
 build_portable.ps1
 
+# Documentação interna e propostas comerciais (não versionar no GitHub)
+DOCUMENTACAO_COMPLETA_SISTEMA_BORU.md
+DOCUMENTACAO_TECNICA_BORU_IA_AUTONOMA.md
+PROPOSTA_COMERCIAL_E_ORCAMENTO.md
+
+
 
