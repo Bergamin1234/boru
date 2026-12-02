@@ -11,6 +11,7 @@ import { PublicQuickCheckinCard, LoggedQuickCheckinBanner } from '../components/
 import { isImageSource } from '../components/FileUploadInput';
 import { StudentRewardStoreTab } from '../components/StudentRewardStoreTab';
 import { InteractiveCombatCalendar } from '../components/InteractiveCombatCalendar';
+import { GoogleCpfAuthWidget } from '../components/GoogleCpfAuthWidget';
 import { formatarCpfInput, isDiariaOuConvenio, validarCPF } from '../utils/sharedFormatters';
 
 export default function PortalAluno() {
@@ -518,6 +519,20 @@ const fazerCheckin = async (id: string) => {
                 </button>
               </form>
             )}
+
+            <GoogleCpfAuthWidget
+              mode="ALUNO"
+              buttonLabel="Entrar com Google (Vinculado ao CPF)"
+              onSuccess={(data) => {
+                if (data?.aluno) {
+                  setAlunoLogado(data.aluno);
+                  setIsLoggedIn(true);
+                  try {
+                    sessionStorage.setItem('boru_aluno_session', JSON.stringify(data.aluno));
+                  } catch (_e) {}
+                }
+              }}
+            />
 
             <Link to="/" className="block text-center mt-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-bold transition">
               ← Voltar às 3 Opções do Aplicativo

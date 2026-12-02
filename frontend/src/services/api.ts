@@ -39,6 +39,11 @@ export const publicApi = {
     api.post('/upload', data),
   getPartners: () => api.get('/parceiros'),
   trackPartnerClick: (id: string) => api.post(`/parceiros/${id}/clique`),
+  getGoogleAuthConfig: () => api.get('/auth/google/config'),
+  googleLogin: (data: { credential: string; mode: 'ALUNO' | 'EQUIPE' | 'AGENDAR' }) =>
+    api.post('/auth/google', data),
+  googleBindCpf: (data: { credential: string; cpf: string; mode: 'ALUNO' | 'EQUIPE' | 'AGENDAR' }) =>
+    api.post('/auth/google/vincular-cpf', data),
 };
 
 export const adminApi = {

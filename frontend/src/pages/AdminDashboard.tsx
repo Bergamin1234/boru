@@ -17,6 +17,7 @@ import { BoruAiAutonomousTab } from '../components/BoruAiAutonomousTab';
 import { FirstCheckinIdentificationBanner } from '../components/FirstCheckinIdentificationBanner';
 import { AdminPartnersTab } from '../components/AdminPartnersTab';
 import { ManagementReportModal } from '../components/ManagementReportModal';
+import { GoogleCpfAuthWidget } from '../components/GoogleCpfAuthWidget';
 import {
   exportGovernanceWorkbookXlsx,
   exportStudentsAnalyticsXlsx,
@@ -1342,6 +1343,22 @@ export default function AdminDashboard({
                 : 'Entrar como Administrador →'}
             </button>
           </form>
+
+          <GoogleCpfAuthWidget
+            mode="EQUIPE"
+            buttonLabel="Entrar com Google (Equipe + CPF)"
+            onSuccess={(data) => {
+              if (data?.usuario) {
+                setUsuarioLogado(data.usuario);
+                setIsLoggedIn(true);
+                if (data.usuario.cargo === 'PROFESSOR') {
+                  setAbaAtiva('chamada_diaria');
+                } else if (data.usuario.cargo === 'ATENDENTE') {
+                  setAbaAtiva('alunos');
+                }
+              }
+            }}
+          />
 
           <Link to="/" className="block text-center mt-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-bold transition">
             ← Voltar às 3 Opções do Aplicativo

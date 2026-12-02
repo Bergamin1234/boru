@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { publicApi } from '../services/api';
+import { GoogleCpfAuthWidget } from '../components/GoogleCpfAuthWidget';
+import { formatarCpfInput, validarCPF } from '../utils/sharedFormatters';
 
 export default function AgendarAula() {
   const navigate = useNavigate();
@@ -10,11 +12,15 @@ export default function AgendarAula() {
 
   const [formData, setFormData] = useState({
     nome: '',
+    cpf: '',
     telefone: '',
     modalidade: modInicial,
     data: '',
-    horario: ''
+    horario: '',
+    googleEmail: '',
+    googleSub: ''
   });
+  const [erroAgendamento, setErroAgendamento] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
@@ -43,6 +49,11 @@ export default function AgendarAula() {
   
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErroAgendamento('');
+    if (!validarCPF(formData.cpf)) {
+      setErroAgendamento('Informe um CPF válido (11 dígitos) para agendar sua aula experimental gratuita.');
+      return;
+    }
     setLoading(true);
     try {
       const isMma = formData.modalidade === 'MMA' || formData.horario.includes('MMA');
@@ -52,8 +63,8 @@ export default function AgendarAula() {
         professorNome: isMma ? 'Felipe Borü & Marcos Marcelo (MMA)' : 'Felipe Borü'
       });
       setSuccess(true);
-    } catch (error) {
-      alert('Erro ao agendar aula. Tente novamente.');
+    } catch (error: any) {
+      setErroAgendamento(error?.response?.data?.erro || 'Erro ao agendar aula. Tente novamente.');
     } finally {
       setLoading(false);
     }
@@ -107,15 +118,54 @@ export default function AgendarAula() {
 
           <form onSubmit={handleSubmit} className="space-y-6">
             
+            {/* Preenchimento rápido com Google + Trava Anti-Fraude por CPF */}
+            <div className="mb-2">
+              <GoogleCpfAuthWidget
+                mode="AGENDAR"
+                buttonLabel="Preencher com Google + CPF (Anti-Fraude)"
+                onSuccess={(data) => {
+                  setErroAgendamento('');
+                  setFormData((prev) => ({
+                    ...prev,
+                    nome: data?.googleProfile?.name || prev.nome,
+                    cpf: data?.cpfVinculado || prev.cpf,
+                    googleEmail: data?.googleProfile?.email || '',
+                    googleSub: data?.googleProfile?.sub || '',
+                  }));
+                }}
+              />
+            </div>
+
+            {erroAgendamento && (
+              <div className="p-3 rounded-xl bg-red-950/50 border border-red-500/40 text-red-300 text-xs font-semibold">
+                ⚠️ {erroAgendamento}
+              </div>
+            )}
+
             {/* Dados de Contato */}
             <div className="space-y-4">
               <div>
                 <label className="block text-zinc-400 text-sm font-semibold mb-1">Seu Nome Completo</label>
                 <input required type="text" value={formData.nome} onChange={(e) => setFormData({...formData, nome: e.target.value})} className="w-full bg-[#1A1A1E] border border-zinc-700 rounded-lg px-4 py-3 focus:border-red-500 outline-none" />
               </div>
-              <div>
-                <label className="block text-zinc-400 text-sm font-semibold mb-1">WhatsApp</label>
-                <input required type="text" value={formData.telefone} onChange={(e) => setFormData({...formData, telefone: e.target.value})} placeholder="(00) 00000-0000" className="w-full bg-[#1A1A1E] border border-zinc-700 rounded-lg px-4 py-3 focus:border-red-500 outline-none" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-zinc-400 text-sm font-semibold mb-1">CPF (Obrigatório • 1 Aula Grátis/CPF)</label>
+                  <input
+                    required
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={14}
+                    value={formData.cpf}
+                    onChange={(e) => setFormData({...formData, cpf: formatarCpfInput(e.target.value)})}
+                    placeholder="000.000.000-00"
+                    className="w-full bg-[#1A1A1E] border border-zinc-700 rounded-lg px-4 py-3 font-mono focus:border-red-500 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-zinc-400 text-sm font-semibold mb-1">WhatsApp</label>
+                  <input required type="text" value={formData.telefone} onChange={(e) => setFormData({...formData, telefone: e.target.value})} placeholder="(00) 00000-0000" className="w-full bg-[#1A1A1E] border border-zinc-700 rounded-lg px-4 py-3 focus:border-red-500 outline-none" />
+                </div>
               </div>
               <div>
                 <label className="block text-zinc-400 text-sm font-semibold mb-2">Modalidade Desejada</label>

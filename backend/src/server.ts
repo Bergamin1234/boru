@@ -10,6 +10,12 @@ import { registerClassScheduleRoutes } from './classScheduleRoutes';
 import { registerBoruAiRoutes } from './ai/boruAiRoutes';
 import { registerPartnersRoutes } from './partnersRoutes';
 import {
+  registerGoogleAuthRoutes,
+  checkExperimentalAntiFraudByCpf,
+  normalizeCpfDigits,
+  formatCpfMaskedDisplay,
+} from './googleAuthRoutes';
+import {
   evaluateCheckinAccessProfile,
   buildCheckinHistoryMapForStudents,
   buildStudentMatricula,
@@ -53,6 +59,7 @@ registerPhase1Routes(app, prisma);
 registerClassScheduleRoutes(app, prisma);
 registerBoruAiRoutes(app, prisma);
 registerPartnersRoutes(app, prisma);
+registerGoogleAuthRoutes(app, prisma);
 
 // Servir arquivos estáticos do frontend e uploads (modo portátil / produção)
 app.use(express.static(path.join(__dirname, '../public')));
@@ -1876,10 +1883,23 @@ app.delete('/api/admin/alunos/:id/presenca', async (req, res) => {
 // AULAS EXPERIMENTAIS & LEADS
 // ==========================================
 
-// Criar Agendamento Experimental
+// Criar Agendamento Experimental (com trava anti-fraude por CPF / Google)
 app.post('/api/agendamentos', async (req, res) => {
-  const { nome, telefone, data, horario, professorNome } = req.body;
+  const { nome, telefone, data, horario, professorNome, cpf, googleEmail, googleSub, modalidade } = req.body;
   try {
+    const cleanCpf = normalizeCpfDigits(cpf);
+    if (cleanCpf) {
+      const check = await checkExperimentalAntiFraudByCpf(prisma, cleanCpf, googleSub);
+      if (check.blocked) {
+        return res.status(409).json({ erro: check.reason });
+      }
+    }
+
+    const obsParts: string[] = [];
+    if (cleanCpf.length === 11) obsParts.push(`CPF: ${formatCpfMaskedDisplay(cleanCpf)}`);
+    if (modalidade) obsParts.push(`Modalidade: ${modalidade}`);
+    if (googleEmail) obsParts.push(`Google: ${googleEmail}`);
+
     const agendamento = await prisma.agendamentoExperimental.create({
       data: {
         nome,
@@ -1887,6 +1907,7 @@ app.post('/api/agendamentos', async (req, res) => {
         data,
         horario,
         professorNome: professorNome || 'Felipe Borü',
+        observacao: obsParts.length > 0 ? obsParts.join(' | ') : undefined,
         status: 'PENDENTE'
       }
     });
