@@ -28,6 +28,9 @@ interface GoogleCpfAuthWidgetProps {
   buttonLabel?: string;
 }
 
+const DEFAULT_GOOGLE_CLIENT_ID =
+  '609449698400-jvvt5i7j8iro7kj5glu2ioafr5teueaa.apps.googleusercontent.com';
+
 export const GoogleCpfAuthWidget: React.FC<GoogleCpfAuthWidgetProps> = ({
   mode,
   onSuccess,
@@ -35,7 +38,7 @@ export const GoogleCpfAuthWidget: React.FC<GoogleCpfAuthWidgetProps> = ({
 }) => {
   const buttonContainerRef = useRef<HTMLDivElement | null>(null);
   const [clientId, setClientId] = useState<string>(
-    (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim()
+    (import.meta.env.VITE_GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID).trim()
   );
   const [configLoaded, setConfigLoaded] = useState<boolean>(Boolean(clientId));
   const [loading, setLoading] = useState(false);

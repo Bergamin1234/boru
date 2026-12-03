@@ -19,6 +19,9 @@ interface GoogleLinksStorage {
   links: GoogleCpfLink[];
 }
 
+const DEFAULT_GOOGLE_CLIENT_ID =
+  '609449698400-jvvt5i7j8iro7kj5glu2ioafr5teueaa.apps.googleusercontent.com';
+
 const DATA_DIR = path.join(__dirname, '../data');
 const GOOGLE_LINKS_FILE = path.join(DATA_DIR, 'google_cpf_links.json');
 
@@ -101,7 +104,7 @@ async function verifyGoogleIdToken(credential: string): Promise<VerifiedGoogleTo
     throw new Error('Não foi possível ler os dados da sua conta Google.');
   }
 
-  const expectedClientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+  const expectedClientId = (process.env.GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID).trim();
   if (expectedClientId && data.aud !== expectedClientId) {
     throw new Error('Token do Google não pertence a este aplicativo.');
   }
@@ -224,7 +227,7 @@ export async function checkExperimentalAntiFraudByCpf(
 export function registerGoogleAuthRoutes(app: Express, prisma: PrismaClient) {
   // 1. Retorna se o Login com Google está habilitado + Client ID público
   app.get('/api/auth/google/config', (_req: Request, res: Response) => {
-    const clientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+    const clientId = (process.env.GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID).trim();
     res.json({
       enabled: Boolean(clientId),
       clientId,
